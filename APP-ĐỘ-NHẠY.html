@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Noon Trần - OB52</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;700;900&display=swap');
+        
+        :root { --p: #1f6feb; --g: #e3b341; --bg: #010409; }
+        body { background: var(--bg); color: #f0f6fc; font-family: 'Lexend', sans-serif; user-select: none; -webkit-user-select: none; overflow: hidden; height: 100vh; }
+        .bg-video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;   /* ✅ center + cover */
+  z-index:0;
+  pointer-events:none;
+}
+
+        .suck-in { transform: scale(0); opacity: 0; filter: blur(20px); transition: all 0.8s cubic-bezier(0.6, -0.28, 0.735, 0.045); }
+        .sub-page { position: fixed; top: 0; left: 100%; width: 100%; height: 100%; background: var(--bg); z-index: 50; transition: left 0.5s cubic-bezier(0.77, 0, 0.175, 1); overflow-y: auto; }
+        .sub-page.active { left: 0; }
+
+        .glass { background: #0d1117; border: 1px solid #30363d; border-radius: 2.5rem; }
+        .btn-core { background: linear-gradient(135deg, #1f6feb, #0d419d); font-weight: 900; transition: 0.3s; cursor: pointer; }
+        .btn-core:active { transform: scale(0.9); }
+        .input-core { background: #010409 !important; border: 1px solid #30363d !important; color: #fff !important; outline: none; }
+        body {
+    background: url("https://files.catbox.moe/57ns5t.mov") no-repeat center center fixed;
+    background-size: cover;
+    color: #f0f6fc;
+    font-family: 'Lexend', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+    height: 100vh;
+}
+
+        
+        #lock-overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .scan-bar { position: absolute; width: 100%; height: 2px; background: var(--p); animation: scan 3s infinite; opacity: 0.3; }
+        @keyframes scan { from { top: 0%; } to { top: 100%; } }
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="lock-overlay">
+    <h1 class="text-6xl font-black text-red-600 italic mb-4">LOCKED</h1>
+    <div class="w-full max-w-xs px-8">
+        <input type="password" id="r-code" class="w-full p-4 rounded-2xl input-core text-center mb-4" placeholder="RECOVERY CODE">
+        <button onclick="x_rescue()" class="w-full btn-core py-4 rounded-2xl text-xs font-black uppercase">MỞ KHÓA HỆ THỐNG</button>
+    </div>
+</div>
+
+<div id="login-ui" class="min-h-screen flex items-center justify-center p-6 transition-all duration-700">
+    <div id="login-card" class="glass p-12 w-full max-w-sm text-center border-t-4 border-blue-600 shadow-2xl">
+        <div class="mb-10">
+            <h1 class="text-4xl font-black text-white uppercase tracking-tighter">SangIOSGAME</h1>
+            <p class="text-blue-500 text-xs font-black uppercase tracking-[0.3em] mt-1">HỆ THỐNG ĐỘ NHẠY OB52</p>
+        </div>
+        <div class="space-y-4">
+            <input type="text" id="p-field" class="w-full p-5 rounded-3xl input-core text-center font-mono text-xl font-bold tracking-[0.4em]" placeholder="****">
+            <button onclick="x_login()" class="w-full btn-core py-5 rounded-3xl text-xs font-black uppercase">XÁC THỰC KEY</button>
+        </div>
+    </div>
+</div>
+
+<div id="main-ui" class="hidden min-h-screen py-10 px-4 flex flex-col items-center opacity-0 transition-opacity duration-1000">
+    <div class="w-full max-w-4xl">
+        <div class="glass p-4 rounded-2xl mb-8 bg-blue-600/5 text-center border-blue-600/10">
+            <p id="sys-msg" class="text-sm text-gray-400 font-bold uppercase tracking-widest">CHÚC ANH EM KÉO TÂM THÀNH CÔNG!</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass p-8 border-l-4 border-blue-600">
+                <div class="space-y-6">
+                    <input type="text" id="d-name" class="w-full p-4 rounded-xl input-core text-sm font-bold uppercase" placeholder="TÊN THIẾT BỊ">
+                    <button onclick="x_analyze()" class="w-full btn-core p-4 rounded-xl text-sm font-black uppercase">TRÍCH XUẤT ĐỘ NHẠY</button>
+                </div>
+            </div>
+
+            <div class="glass p-8 md:col-span-2 relative overflow-hidden flex items-center justify-center min-h-[200px]">
+                <div id="s-bar" class="scan-bar hidden"></div>
+                <p id="l-text" class="text-lg text-gray-400 italic uppercase font-bold">READY TO SCAN...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="result-page" class="sub-page flex flex-col items-center py-12 px-6">
+    <div class="w-full max-w-lg">
+        <div class="glass p-8 border-blue-600/30 shadow-2xl relative">
+            <div class="text-center mb-10">
+                <h2 id="out-name" class="text-[64px] font-black italic text-white uppercase tracking-tighter leading-none">--</h2>
+                <p class="text-sm text-blue-500 font-black tracking-[0.4em] mt-3 uppercase italic">SENSITIVITY CONFIG OB52</p>
+            </div>
+            <div id="out-grid" class="grid grid-cols-2 gap-5"></div>
+            <button onclick="x_back()" class="w-full mt-12 bg-red-900/20 hover:bg-red-900/40 text-red-500 border border-red-900/50 p-5 rounded-2xl text-sm font-black uppercase tracking-widest">
+                THOÁT & TRỞ VỀ MÀN HÌNH CHÍNH
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const MASTER_KEY = "2026";
+const RECOVERY_KEY = "akai";
+
+let f_count = parseInt(localStorage.getItem('ghost_lock') || 0);
+if(f_count >= 10) document.getElementById('lock-overlay').style.display = 'flex';
+
+function x_rescue() {
+    if(document.getElementById('r-code').value.trim() === RECOVERY_KEY) {
+        localStorage.setItem('ghost_lock', 0);
+        location.reload();
+    } else alert("MÃ CỨU HỘ SAI!");
+}
+
+function x_login() {
+    const val = document.getElementById('p-field').value.trim();
+    if(val === MASTER_KEY) {
+        localStorage.setItem('ghost_lock', 0);
+        document.getElementById('login-card').classList.add('suck-in');
+        setTimeout(() => {
+            document.getElementById('login-ui').style.display = 'none';
+            const main = document.getElementById('main-ui');
+            main.classList.remove('hidden');
+            setTimeout(() => main.style.opacity = '1', 50);
+        }, 800);
+    } else {
+        f_count++;
+        localStorage.setItem('ghost_lock', f_count);
+        if(f_count >= 10) location.reload();
+        alert("SAI MẬT MÃ!");
+    }
+}
+
+function x_analyze() {
+    const dev = document.getElementById('d-name').value.trim();
+    if(!dev) return alert("NHẬP TÊN MÁY!");
+
+    document.getElementById('s-bar').classList.remove('hidden');
+    document.getElementById('l-text').innerText = "CALIBRATING DEVICE...";
+
+    setTimeout(() => {
+
+        const name = dev.toLowerCase();
+        let base = 90;
+
+        const androidList = ["samsung","xiaomi","redmi","oppo","vivo","realme","rog","oneplus","pixel","poco"];
+        if(androidList.some(a => name.includes(a))) {
+            base = 124;
+        }
+
+        let resultMain = base;
+
+        // Lấy kết quả cũ
+        let oldValue = localStorage.getItem("last_sens");
+
+        // Nếu giống lần trước thì +30 hoặc -30
+        if(oldValue && parseInt(oldValue) === resultMain){
+            const randomShift = Math.random() < 100 ? 30 : -30;
+            resultMain = resultMain + randomShift;
+        }
+
+        // Lưu lại lần này
+        localStorage.setItem("last_sens", resultMain);
+
+        const data = [
+            {t:"NHÌN XUNG QUANH",v:resultMain},
+            {t:"RED DOT",v:resultMain+20},
+            {t:"ỐNG NGẮM 2X",v:resultMain-50},
+            {t:"ỐNG NGẮM 4X",v:resultMain-10},
+            {t:"SNIPER",v:90},
+            {t:"NÚT BẮN",v: "36%"}
+        ];
+
+        document.getElementById('s-bar').classList.add('hidden');
+        document.getElementById('out-name').innerText = dev.toUpperCase();
+
+        document.getElementById('out-grid').innerHTML = data.map(i => `
+            <div class="bg-[#1c2128] p-6 rounded-3xl border border-gray-800 text-center shadow-xl">
+                <p class="text-lg text-gray-400 font-black mb-3 uppercase">${i.t}</p>
+                <p class="text-5xl font-black italic text-blue-500">${i.v}</p>
+            </div>
+        `).join('');
+
+        document.getElementById('result-page').classList.add('active');
+
+    },1500);
+}
+
+
+function x_back() {
+    const resPage = document.getElementById('result-page');
+    resPage.style.left="100%";
+    setTimeout(()=>{
+        resPage.classList.remove('active');
+        resPage.style.left="";
+        document.getElementById('l-text').innerText="READY TO SCAN...";
+    },500);
+}
+</script>
+
+</body>
+</html>
